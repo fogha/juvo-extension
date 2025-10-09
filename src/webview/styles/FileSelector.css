@@ -1,0 +1,401 @@
+/* File Selector Component */
+.file-selector {
+  position: relative;
+  margin-bottom: var(--juvo-space-md);
+}
+
+/* Main row layout */
+.file-selector-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--juvo-space-xs);
+  flex-wrap: wrap;
+}
+
+/* Selected files container */
+.selected-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--juvo-space-xs);
+  flex: 1;
+  min-width: 0;
+}
+
+/* Individual file chips */
+.file-chip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  background: var(--juvo-bg-tertiary);
+  border: 1px solid var(--juvo-border-secondary);
+  border-radius: var(--juvo-radius-sm);
+  font-size: 11px;
+  color: var(--juvo-text-secondary);
+  max-width: 120px;
+  transition: all var(--juvo-transition-fast);
+}
+
+.file-chip:hover {
+  background: var(--juvo-bg-hover);
+  border-color: var(--juvo-border-focus);
+}
+
+.file-icon {
+  font-size: 10px;
+  flex-shrink: 0;
+}
+
+.file-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  flex: 1;
+}
+
+.file-remove {
+  padding: 1px;
+  border-radius: 2px;
+  background: transparent;
+  border: none;
+  color: var(--juvo-text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.7;
+  transition: all var(--juvo-transition-fast);
+}
+
+.file-remove:hover {
+  background: var(--juvo-bg-hover);
+  color: var(--juvo-text-primary);
+  opacity: 1;
+}
+
+/* Clear all button */
+.clear-all-btn {
+  padding: 2px 6px;
+  background: var(--juvo-bg-secondary);
+  border: 1px solid var(--juvo-border-secondary);
+  border-radius: var(--juvo-radius-sm);
+  font-size: 10px;
+  color: var(--juvo-text-muted);
+  cursor: pointer;
+  transition: all var(--juvo-transition-fast);
+}
+
+.clear-all-btn:hover {
+  background: var(--juvo-bg-hover);
+  color: var(--juvo-text-primary);
+  border-color: var(--juvo-border-focus);
+}
+
+/* Loading and empty states */
+.file-selector-loading,
+.file-selector-empty {
+  display: flex;
+  align-items: center;
+  gap: var(--juvo-space-sm);
+  padding: var(--juvo-space-md);
+  color: var(--juvo-text-secondary);
+  font-size: var(--juvo-font-size-sm);
+}
+
+.file-selector-empty {
+  background: var(--juvo-bg-tertiary);
+  border: 1px solid var(--juvo-border-secondary);
+  border-radius: var(--juvo-radius-md);
+  cursor: not-allowed;
+  color: var(--juvo-text-muted);
+}
+
+/* Clip trigger container */
+.clip-trigger-container {
+  flex-shrink: 0;
+  order: -1;
+  position: relative;
+}
+
+.clip-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  background: var(--juvo-bg-tertiary);
+  border: 1px solid var(--juvo-border-secondary);
+  border-radius: var(--juvo-radius-sm);
+}
+
+.loading-spinner-small {
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--juvo-text-muted);
+  border-top: 1px solid var(--juvo-accent);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+.clip-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  background: var(--juvo-bg-tertiary);
+  border: 1px solid var(--juvo-border-secondary);
+  border-radius: var(--juvo-radius-sm);
+  color: var(--juvo-text-secondary);
+  cursor: pointer;
+  transition: all var(--juvo-transition-fast);
+}
+
+.clip-trigger:hover:not(.disabled) {
+  background: var(--juvo-bg-hover);
+  border-color: var(--juvo-border-focus);
+  color: var(--juvo-accent);
+}
+
+.clip-trigger.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Dropdown wrapper for icon overlay */
+.dropdown-wrapper {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  z-index: 1000;
+}
+
+.clip-icon-overlay {
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  right: 1px;
+  bottom: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  color: var(--juvo-text-secondary);
+  transition: color var(--juvo-transition-fast);
+  z-index: 10;
+}
+
+.dropdown-wrapper:hover .clip-icon-overlay {
+  color: var(--juvo-accent);
+}
+
+.clip-icon-overlay svg {
+  display: block;
+  opacity: 1;
+}
+
+/* Compact dropdown styling */
+.file-dropdown-compact {
+  width: 24px;
+  position: relative;
+}
+
+.file-dropdown-compact .dropdown {
+  width: 24px;
+  position: relative;
+}
+
+.file-dropdown-compact .dropdown-trigger {
+  background: var(--juvo-bg-tertiary);
+  border: 1px solid var(--juvo-border-secondary);
+  border-radius: var(--juvo-radius-sm);
+  color: transparent;
+  font-size: 0;
+  padding: 0;
+  transition: all var(--juvo-transition-fast);
+  height: 24px;
+  width: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-indent: -9999px;
+  overflow: hidden;
+}
+
+.file-dropdown-compact .dropdown-trigger:hover {
+  background: var(--juvo-bg-hover);
+  border-color: var(--juvo-border-focus);
+}
+
+.file-dropdown-compact .dropdown-trigger:focus {
+  border-color: var(--juvo-border-focus);
+  box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.1);
+  background: var(--juvo-bg-secondary);
+}
+
+/* Dropdown content styling */
+.file-dropdown-tree .dropdown-content,
+.file-dropdown-compact .dropdown-content {
+  background: var(--juvo-bg-secondary) !important;
+  border: 1px solid var(--juvo-border-primary) !important;
+  border-radius: var(--juvo-radius-md) !important;
+  box-shadow: var(--juvo-shadow-lg) !important;
+  max-height: 300px !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  z-index: 9999 !important;
+  position: absolute !important;
+  width: 250px !important;
+  min-width: 200px !important;
+}
+
+/* Custom scrollbar for dropdown */
+.file-dropdown-tree .dropdown-content::-webkit-scrollbar,
+.file-dropdown-compact .dropdown-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.file-dropdown-tree .dropdown-content::-webkit-scrollbar-track,
+.file-dropdown-compact .dropdown-content::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.file-dropdown-tree .dropdown-content::-webkit-scrollbar-thumb,
+.file-dropdown-compact .dropdown-content::-webkit-scrollbar-thumb {
+  background: var(--juvo-text-muted);
+  border-radius: var(--juvo-radius-sm);
+}
+
+.file-dropdown-tree .dropdown-content::-webkit-scrollbar-thumb:hover,
+.file-dropdown-compact .dropdown-content::-webkit-scrollbar-thumb:hover {
+  background: var(--juvo-text-secondary);
+}
+
+/* Search input styling */
+.file-dropdown-tree .search,
+.file-dropdown-compact .search {
+  padding: var(--juvo-space-sm) !important;
+  background: var(--juvo-bg-secondary) !important;
+  border-bottom: 1px solid var(--juvo-border-primary) !important;
+}
+
+.file-dropdown-tree .search input,
+.file-dropdown-compact .search input {
+  background: var(--juvo-bg-secondary) !important;
+  border: 1px solid var(--juvo-border-secondary) !important;
+  border-radius: var(--juvo-radius-sm) !important;
+  color: var(--juvo-text-primary) !important;
+  padding: var(--juvo-space-sm) !important;
+  font-size: var(--juvo-font-size-sm) !important;
+  width: 100% !important;
+}
+
+.file-dropdown-tree .search input:focus,
+.file-dropdown-compact .search input:focus {
+  border-color: var(--juvo-border-focus) !important;
+  box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.1) !important;
+  background: var(--juvo-bg-secondary) !important;
+  outline: none !important;
+}
+
+.file-dropdown-tree .search input::placeholder,
+.file-dropdown-compact .search input::placeholder {
+  color: var(--juvo-text-muted) !important;
+}
+
+/* Tree node styling */
+.file-dropdown-tree .node,
+.file-dropdown-compact .node {
+  color: var(--juvo-text-primary);
+  padding: var(--juvo-space-xs) var(--juvo-space-sm);
+  border-radius: var(--juvo-radius-sm);
+  margin: 1px 0;
+  transition: all var(--juvo-transition-fast);
+}
+
+.file-dropdown-tree .node:hover,
+.file-dropdown-compact .node:hover {
+  background: var(--juvo-bg-hover);
+}
+
+.file-dropdown-tree .node.selected,
+.file-dropdown-compact .node.selected {
+  background: rgba(0, 122, 255, 0.15);
+  color: var(--juvo-text-primary);
+  border-left: 3px solid var(--juvo-accent);
+}
+
+.file-dropdown-tree .node.focused,
+.file-dropdown-compact .node.focused {
+  background: rgba(0, 122, 255, 0.1);
+}
+
+/* File and folder node specific styling */
+.file-dropdown-tree .file-node,
+.file-dropdown-compact .file-node {
+  color: var(--juvo-text-secondary);
+}
+
+.file-dropdown-tree .folder-node,
+.file-dropdown-compact .folder-node {
+  color: #DCAA3C;
+  font-weight: 500;
+}
+
+/* Toggle arrow styling */
+.file-dropdown-tree .toggle,
+.file-dropdown-compact .toggle {
+  color: var(--juvo-text-muted);
+}
+
+.file-dropdown-tree .toggle:hover,
+.file-dropdown-compact .toggle:hover {
+  color: var(--juvo-text-primary);
+}
+
+/* Animations */
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Responsive design */
+@media (max-width: 480px) {
+  .file-dropdown-tree .dropdown-content,
+  .file-dropdown-compact .dropdown-content {
+    max-height: 250px;
+    width: 200px;
+    min-width: 150px;
+  }
+  
+  .file-chip {
+    max-width: 80px;
+    font-size: 10px;
+  }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .loading-spinner-small {
+    animation: none;
+  }
+  
+  * {
+    transition: none;
+  }
+}
+
+/* High contrast mode */
+@media (prefers-contrast: high) {
+  .file-chip,
+  .clip-trigger,
+  .clip-loading {
+    border-width: 2px;
+  }
+  
+  .file-dropdown-tree .dropdown-content,
+  .file-dropdown-compact .dropdown-content {
+    border-width: 2px;
+  }
+}

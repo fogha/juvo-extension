@@ -1,0 +1,32 @@
+# Build outputs
+out/
+media/
+*.vsix
+
+# Dependencies
+node_modules/
+
+# IDE
+.vscode-test/
+.vscode/settings.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Coverage directory used by tools like istanbul
+coverage/
+
+# Temporary folders
+tmp/
+temp/

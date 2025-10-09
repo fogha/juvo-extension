@@ -1,0 +1,144 @@
+{
+  "name": "juvo",
+  "displayName": "Juvo AI Chat",
+  "description": "AI-powered chat assistant with code context awareness and file writing capabilities",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.74.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "ai",
+    "chat",
+    "assistant",
+    "code",
+    "context"
+  ],
+  "activationEvents": [
+    "*"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "juvo.openChat",
+        "title": "Open Juvo Chat",
+        "icon": "$(comment-discussion)"
+      },
+      {
+        "command": "juvo.toggleSidebar",
+        "title": "Toggle Juvo Sidebar",
+        "icon": "$(sidebar-expand)"
+      },
+      {
+        "command": "juvo.configureEndpoint",
+        "title": "Configure Endpoint",
+        "icon": "$(globe)"
+      },
+      {
+        "command": "juvo.showStatus",
+        "title": "Show Status",
+        "icon": "$(info)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "juvo.toggleSidebar",
+          "group": "navigation",
+          "when": "editorTextFocus"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "juvo.openChat",
+          "title": "Juvo: Open AI Chat"
+        },
+        {
+          "command": "juvo.configureEndpoint",
+          "title": "Juvo: Configure Endpoint"
+        },
+        {
+          "command": "juvo.showStatus",
+          "title": "Juvo: Show Status"
+        }
+      ]
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "juvoContainer",
+          "title": "Juvo AI Chat",
+          "icon": "$(comment-discussion)"
+        }
+      ]
+    },
+    "views": {
+      "juvoContainer": [
+        {
+          "id": "juvoChatView",
+          "name": "AI Chat",
+          "when": "true",
+          "type": "webview"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Juvo",
+      "properties": {
+        "juvo.endpoint": {
+          "type": "string",
+          "default": "",
+          "description": "AI chat endpoint URL",
+          "order": 1
+        },
+        "juvo.maxContextLines": {
+          "type": "number",
+          "default": 500,
+          "description": "Maximum number of lines to include as context",
+          "order": 2
+        },
+        "juvo.autoIncludeOpenFiles": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically include open files as context",
+          "order": 3
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run build",
+    "build": "npm run compile && npm run build:webview",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "build:webview": "webpack --mode production",
+    "dev:webview": "webpack --mode development --watch",
+    "dev": "npm run watch & npm run dev:webview",
+    "package": "vsce package"
+  },
+  "dependencies": {
+    "@vscode/webview-ui-toolkit": "^1.4.0",
+    "lucide-react": "^0.545.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-dropdown-tree-select": "^2.8.0",
+    "react-resizable-panels": "^3.0.6"
+  },
+  "devDependencies": {
+    "@types/node": "16.x",
+    "@types/react": "^18.2.0",
+    "@types/react-dom": "^18.2.0",
+    "@types/vscode": "^1.74.0",
+    "css-loader": "^6.8.0",
+    "html-webpack-plugin": "^5.5.0",
+    "style-loader": "^3.3.0",
+    "ts-loader": "^9.4.0",
+    "typescript": "^4.9.4",
+    "webpack": "^5.88.0",
+    "webpack-cli": "^5.1.0",
+    "webpack-dev-server": "^5.2.2"
+  }
+}

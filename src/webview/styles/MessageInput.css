@@ -1,0 +1,212 @@
+/* Message Input Component */
+.message-input-container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--juvo-space-sm);
+}
+
+.input-row {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--juvo-space-md);
+  background: var(--juvo-bg-secondary);
+  padding: var(--juvo-space-sm) var(--juvo-space-md);
+  position: relative;
+  border-radius: var(--juvo-radius-md);
+}
+
+.input-row:hover:not(:focus) {
+  border-color: var(--juvo-text-muted);
+  background: var(--juvo-bg-hover);
+}
+
+.input-row:focus {
+  border-color: var(--juvo-border-focus);
+  outline: none;
+}
+
+/* Message input styling */
+.message-input {
+  flex: 1;
+  min-height: 40px;
+  max-height: 120px;
+  border: none;
+  border-radius: var(--juvo-radius-sm);
+  color: var(--juvo-text-primary);
+  font-size: var(--juvo-font-size-base);
+  line-height: 1.5;
+  resize: none;
+  transition: all var(--juvo-transition-fast);
+  background-color: var(--juvo-bg-secondary);
+  position: relative;
+  overflow-y: hidden;
+  field-sizing: content;
+}
+
+.message-input:focus {
+  outline: none;
+}
+
+.message-input::placeholder {
+  color: var(--juvo-text-muted);
+  font-style: italic;
+}
+
+/* Send button */
+.send-button {
+  background: linear-gradient(135deg, var(--juvo-accent) 0%, var(--juvo-accent-hover) 100%);
+  color: var(--juvo-accent-text);
+  border-radius: var(--juvo-radius-sm);
+  font-weight: 600;
+  font-size: var(--juvo-font-size-base);
+  cursor: pointer;
+  transition: all var(--juvo-transition-fast);
+  box-shadow: var(--juvo-shadow-sm);
+  position: relative;
+  overflow: hidden;
+  width: 80px !important;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.send-button:hover {
+  background: linear-gradient(135deg, var(--juvo-accent-hover) 0%, var(--juvo-accent) 100%);
+  transform: translateY(-1px);
+  box-shadow: var(--juvo-shadow-md);
+}
+
+.send-button:active {
+  transform: translateY(0);
+  box-shadow: var(--juvo-shadow-sm);
+}
+
+.send-button:focus {
+  outline: 2px solid var(--juvo-border-focus);
+  outline-offset: 2px;
+}
+
+.send-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: var(--juvo-shadow-sm);
+}
+
+.send-button svg {
+  transition: transform var(--juvo-transition-fast);
+}
+
+.send-button:hover svg {
+  transform: translateX(2px) translateY(-2px);
+}
+
+/* Input hints */
+.input-hints {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: var(--juvo-font-size-xs);
+  color: var(--juvo-text-muted);
+  margin-top: var(--juvo-space-xs);
+  opacity: 0;
+  transition: opacity var(--juvo-transition-fast);
+}
+
+.message-input:focus + .input-hints,
+.message-input-container:hover .input-hints {
+  opacity: 1;
+}
+
+.keyboard-hint {
+  display: flex;
+  align-items: center;
+  gap: var(--juvo-space-xs);
+}
+
+.kbd {
+  background: var(--juvo-bg-tertiary);
+  border: 1px solid var(--juvo-border-secondary);
+  border-radius: var(--juvo-radius-sm);
+  padding: 2px 6px;
+  font-family: monospace;
+  font-size: var(--juvo-font-size-xs);
+  color: var(--juvo-text-secondary);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.character-count {
+  color: var(--juvo-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.character-count.warning {
+  color: var(--juvo-warning);
+}
+
+.character-count.error {
+  color: var(--juvo-error);
+}
+
+/* Loading state */
+.message-input-container.loading .message-input {
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.message-input-container.loading .send-button {
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.message-input-container.loading .send-button svg {
+  display: none;
+}
+
+/* Responsive design */
+@media (max-width: 480px) {
+  .input-row {
+    gap: var(--juvo-space-sm);
+  }
+  
+  .message-input {
+    padding: var(--juvo-space-sm) var(--juvo-space-md);
+    font-size: var(--juvo-font-size-sm);
+  }
+  
+  .send-button {
+    padding: var(--juvo-space-sm) var(--juvo-space-lg);
+    min-width: 60px;
+    height: 36px;
+  }
+  
+  .input-hints {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--juvo-space-xs);
+  }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .send-button:hover svg {
+    transform: none;
+  }
+  
+  .send-button:hover {
+    transform: none;
+  }
+}
+
+/* High contrast mode */
+@media (prefers-contrast: high) {
+  .message-input {
+    border: 2px solid var(--juvo-border-secondary);
+  }
+  
+  .send-button {
+    border: 2px solid var(--juvo-accent);
+  }
+}

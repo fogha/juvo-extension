@@ -1,0 +1,329 @@
+.chat-message {
+  display: flex;
+  margin-bottom: var(--juvo-space-lg);
+  align-items: flex-start;
+  gap: var(--juvo-space-md);
+  opacity: 0;
+  animation: fadeInUp 0.3s ease-out forwards;
+  position: relative;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Avatar styling */
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: var(--juvo-font-size-sm);
+  font-weight: 600;
+  box-shadow: var(--juvo-shadow-sm);
+  position: relative;
+  overflow: hidden;
+}
+
+.avatar svg {
+  width: 16px;
+  height: 16px;
+}
+
+.user-avatar {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.ai-avatar {
+  background: linear-gradient(135deg, var(--juvo-accent) 0%, var(--juvo-accent-hover) 100%);
+  color: var(--juvo-accent-text);
+}
+
+.system-avatar {
+  background: linear-gradient(135deg, var(--juvo-warning) 0%, #FF6B35 100%);
+  color: white;
+}
+
+/* Avatar glow effect */
+.avatar::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  padding: 2px;
+  background: linear-gradient(135deg, transparent, rgba(255, 255, 255, 0.1));
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: xor;
+  opacity: 0;
+  transition: opacity var(--juvo-transition-fast);
+}
+
+.chat-message:hover .avatar::after {
+  opacity: 1;
+}
+
+/* Message bubble */
+.bubble {
+  max-width: 75%;
+  padding: var(--juvo-space-md) var(--juvo-space-lg);
+  border-radius: var(--juvo-radius-lg);
+  position: relative;
+  word-wrap: break-word;
+  box-shadow: var(--juvo-shadow-sm);
+  backdrop-filter: blur(10px);
+  transition: all var(--juvo-transition-fast);
+}
+
+.user-bubble {
+  background: linear-gradient(135deg, var(--juvo-accent) 0%, var(--juvo-accent-hover) 100%);
+  color: var(--juvo-accent-text);
+  margin-left: auto;
+  border-bottom-right-radius: var(--juvo-radius-sm);
+}
+
+.ai-bubble {
+  background: var(--juvo-bg-tertiary);
+  color: var(--juvo-text-primary);
+  border: 1px solid var(--juvo-border-secondary);
+  border-bottom-left-radius: var(--juvo-radius-sm);
+}
+
+.system-bubble {
+  background: rgba(255, 152, 0, 0.1);
+  color: var(--juvo-warning);
+  border: 1px solid rgba(255, 152, 0, 0.3);
+  border-radius: var(--juvo-radius-md);
+}
+
+/* Message alignment */
+.user-message {
+  flex-direction: row-reverse;
+}
+
+.user-message .bubble {
+  margin-left: var(--juvo-space-2xl);
+}
+
+.ai-message .bubble,
+.system-message .bubble {
+  margin-right: var(--juvo-space-2xl);
+}
+
+/* Message content */
+.message-content {
+  line-height: 1.6;
+  font-size: var(--juvo-font-size-base);
+}
+
+.message-content p {
+  margin: 0 0 var(--juvo-space-sm) 0;
+}
+
+.message-content p:last-child {
+  margin-bottom: 0;
+}
+
+/* Code styling */
+.code-block {
+  background: var(--juvo-bg-secondary);
+  border: 1px solid var(--juvo-border-primary);
+  border-radius: var(--juvo-radius-md);
+  padding: var(--juvo-space-md);
+  margin: var(--juvo-space-sm) 0;
+  overflow-x: auto;
+  font-family: var(--vscode-editor-font-family), 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace;
+  font-size: var(--juvo-font-size-sm);
+  line-height: 1.4;
+  position: relative;
+}
+
+.code-block::before {
+  content: attr(class);
+  position: absolute;
+  top: var(--juvo-space-xs);
+  right: var(--juvo-space-sm);
+  font-size: var(--juvo-font-size-xs);
+  color: var(--juvo-text-muted);
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+.code-block code {
+  background: none;
+  padding: 0;
+  border: none;
+  font-size: inherit;
+  color: var(--vscode-editor-foreground);
+}
+
+.inline-code {
+  background: var(--juvo-bg-secondary);
+  color: var(--vscode-textPreformat-foreground);
+  padding: 2px 6px;
+  border-radius: var(--juvo-radius-sm);
+  font-family: var(--vscode-editor-font-family), monospace;
+  font-size: 0.9em;
+  border: 1px solid var(--juvo-border-primary);
+}
+
+/* Timestamp */
+.timestamp {
+  font-size: var(--juvo-font-size-xs);
+  color: var(--juvo-text-muted);
+  margin-top: var(--juvo-space-xs);
+  text-align: right;
+  opacity: 0;
+  transition: opacity var(--juvo-transition-fast);
+}
+
+.user-timestamp {
+  text-align: left;
+}
+
+.chat-message:hover .timestamp {
+  opacity: 1;
+}
+
+/* Loading state */
+.loading-content {
+  display: flex;
+  align-items: center;
+  gap: var(--juvo-space-sm);
+  color: var(--juvo-text-secondary);
+}
+
+.loading-dots {
+  display: flex;
+  gap: 4px;
+}
+
+.loading-dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: loadingDots 1.4s ease-in-out infinite both;
+}
+
+.loading-dots span:nth-child(1) { animation-delay: -0.32s; }
+.loading-dots span:nth-child(2) { animation-delay: -0.16s; }
+.loading-dots span:nth-child(3) { animation-delay: 0s; }
+
+@keyframes loadingDots {
+  0%, 80%, 100% {
+    transform: scale(0.8);
+    opacity: 0.5;
+  }
+  40% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.loading-text {
+  font-style: italic;
+}
+
+/* Error state */
+.error-content {
+  display: flex;
+  align-items: center;
+  gap: var(--juvo-space-sm);
+  color: var(--juvo-error);
+}
+
+
+.error-message {
+  flex: 1;
+}
+
+.chat-message.error .bubble {
+  background: rgba(244, 67, 54, 0.1);
+  border-color: rgba(244, 67, 54, 0.3);
+}
+
+/* Hover effects */
+.bubble:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--juvo-shadow-md);
+}
+
+.user-bubble:hover {
+  background: linear-gradient(135deg, var(--juvo-accent-hover) 0%, var(--juvo-accent) 100%);
+}
+
+.ai-bubble:hover {
+  background: var(--juvo-bg-hover);
+}
+
+/* Selection styling */
+.message-content::selection {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.user-bubble .message-content::selection {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* Responsive design */
+@media (max-width: 480px) {
+  .bubble {
+    max-width: 85%;
+    padding: var(--juvo-space-sm) var(--juvo-space-md);
+  }
+  
+  .avatar {
+    width: 28px;
+    height: 28px;
+  }
+  
+  .avatar svg {
+    width: 14px;
+    height: 14px;
+  }
+  
+  .user-message .bubble,
+  .ai-message .bubble,
+  .system-message .bubble {
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .chat-message {
+    animation: none;
+  }
+  
+  .loading-dots span {
+    animation: none;
+  }
+  
+  .bubble:hover {
+    transform: none;
+  }
+}
+
+/* High contrast mode */
+@media (prefers-contrast: high) {
+  .bubble {
+    border-width: 2px;
+  }
+  
+  .code-block,
+  .inline-code {
+    border-width: 2px;
+  }
+}

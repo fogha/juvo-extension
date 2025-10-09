@@ -1,0 +1,162 @@
+:root {
+  /* Enhanced color palette based on VS Code dark theme */
+  --juvo-bg-primary: var(--vscode-sideBar-background);
+  --juvo-bg-secondary: var(--vscode-editor-background);
+  --juvo-bg-tertiary: var(--vscode-input-background);
+  --juvo-bg-hover: var(--vscode-list-hoverBackground);
+  --juvo-bg-active: var(--vscode-list-activeSelectionBackground);
+  
+  --juvo-border-primary: var(--vscode-panel-border);
+  --juvo-border-secondary: var(--vscode-input-border);
+  --juvo-border-focus: var(--vscode-focusBorder);
+  
+  --juvo-text-primary: var(--vscode-foreground);
+  --juvo-text-secondary: var(--vscode-descriptionForeground);
+  --juvo-text-muted: var(--vscode-disabledForeground);
+  
+  --juvo-accent: var(--vscode-button-background);
+  --juvo-accent-hover: var(--vscode-button-hoverBackground);
+  --juvo-accent-text: var(--vscode-button-foreground);
+  
+  --juvo-success: #4CAF50;
+  --juvo-warning: #FF9800;
+  --juvo-error: #F44336;
+  
+  /* Shadows for depth */
+  --juvo-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.2);
+  --juvo-shadow-md: 0 4px 6px rgba(0, 0, 0, 0.3);
+  --juvo-shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.4);
+  
+  /* Border radius */
+  --juvo-radius-sm: 4px;
+  --juvo-radius-md: 8px;
+  --juvo-radius-lg: 12px;
+  --juvo-radius-xl: 16px;
+  
+  /* Spacing */
+  --juvo-space-xs: 4px;
+  --juvo-space-sm: 8px;
+  --juvo-space-md: 12px;
+  --juvo-space-lg: 16px;
+  --juvo-space-xl: 24px;
+  --juvo-space-2xl: 32px;
+  
+  /* Typography */
+  --juvo-font-size-xs: 9px;
+  --juvo-font-size-sm: 12px;
+  --juvo-font-size-base: 13px;
+  --juvo-font-size-lg: 14px;
+  --juvo-font-size-xl: 16px;
+  
+  /* Transitions */
+  --juvo-transition-fast: 150ms ease-in-out;
+  --juvo-transition-normal: 250ms ease-in-out;
+  --juvo-transition-slow: 350ms ease-in-out;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--vscode-font-family), 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-size: var(--juvo-font-size-base);
+  color: var(--juvo-text-primary);
+  background-color: var(--juvo-bg-primary);
+  margin: 0;
+  padding: 0;
+  height: 100vh;
+  overflow: hidden;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--juvo-bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--juvo-text-muted);
+  border-radius: var(--juvo-radius-sm);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--juvo-text-secondary);
+}
+
+/* Focus styles */
+*:focus {
+  outline: 2px solid var(--juvo-border-focus);
+  outline-offset: 2px;
+}
+
+/* Button reset */
+button {
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: inherit;
+  transition: all var(--juvo-transition-fast);
+}
+
+/* Input reset */
+input, textarea {
+  font-family: inherit;
+  font-size: inherit;
+  border: none;
+  outline: none;
+}
+
+/* Selection styling */
+::selection {
+  background-color: var(--juvo-bg-active);
+  color: var(--vscode-list-activeSelectionForeground);
+}
+
+/* React Resizable Panels default styles */
+[data-panel-group] {
+  display: flex;
+}
+
+[data-panel-group][data-panel-group-direction="horizontal"] {
+  flex-direction: row;
+}
+
+[data-panel-group][data-panel-group-direction="vertical"] {
+  flex-direction: column;
+}
+
+[data-panel] {
+  flex: 1 1 0%;
+  overflow: hidden;
+}
+
+[data-panel-resize-handle] {
+  flex: 0 0 auto;
+  outline: none;
+}
+
+[data-panel-resize-handle]:focus-visible {
+  outline: 2px solid var(--juvo-border-focus);
+  outline-offset: 2px;
+}
+
+/* Global animations */
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
