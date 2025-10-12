@@ -3,11 +3,13 @@ import { ReactChatProvider } from '../providers/reactChatProvider';
 import { ConfigService } from '../services/configService';
 import { AIService } from '../services/aiService';
 import { Logger } from '../utils/logger';
+import { Agent } from '../agent';
 
 export class ChatCommands {
     constructor(
         private context: vscode.ExtensionContext,
-        private chatProvider: ReactChatProvider
+        private chatProvider: ReactChatProvider,
+        private agent?: Agent
     ) {}
 
     registerCommands(): void {
@@ -25,46 +27,40 @@ export class ChatCommands {
             vscode.commands.executeCommand('workbench.view.extension.juvoContainer');
         });
 
-        // Configure endpoint command
-        const configureEndpointCommand = vscode.commands.registerCommand('juvo.configureEndpoint', async () => {
-            const endpoint = await vscode.window.showInputBox({
-                prompt: 'Enter your AI chat endpoint URL',
-                placeHolder: 'https://your-api-endpoint.com/chat',
-                value: ConfigService.getInstance().getConfig().endpoint
-            });
-
-            if (endpoint) {
-                const configService = ConfigService.getInstance();
-                await configService.updateConfig('endpoint', endpoint);
-                vscode.window.showInformationMessage('Endpoint configured successfully!');
-                logger.info('Endpoint configured');
-            }
-        });
-
         // Show status command
         const showStatusCommand = vscode.commands.registerCommand('juvo.showStatus', () => {
             const configService = ConfigService.getInstance();
             const aiService = AIService.getInstance();
             const config = configService.getConfig();
+            const aiConfig = aiService.getConfig();
             
-            const status = `
-Juvo AI Chat Status:
+            let status = `
+Juvo AI Assistant Status:
 - Configured: ${aiService.isConfigured() ? '✅' : '❌'}
 - Endpoint: ${aiService.getEndpoint()}
+- Model: ${aiConfig.model}
 - Auto-include files: ${config.autoIncludeOpenFiles ? '✅' : '❌'}
-- Max context lines: ${config.maxContextLines}
-            `.trim();
+- Max context lines: ${config.maxContextLines}`;
 
-            vscode.window.showInformationMessage(status, { modal: true });
+            vscode.window.showInformationMessage(status.trim(), { modal: true });
+        });
+
+        const clearConversationCommand = vscode.commands.registerCommand('juvo.clearConversation', () => {
+            if (!this.agent) {
+                vscode.window.showErrorMessage('Agent not initialized');
+                return;
+            }
+
+            this.agent.clearConversation();
+            vscode.window.showInformationMessage('Current conversation cleared!');
+            logger.info('Conversation cleared by user command');
         });
 
         this.context.subscriptions.push(
             openChatCommand,
             toggleSidebarCommand,
-            configureEndpointCommand,
-            showStatusCommand
+            showStatusCommand,
+            clearConversationCommand,
         );
-
-        logger.info('Chat commands registered');
     }
 }

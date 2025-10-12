@@ -9,15 +9,14 @@ let chatCommands: ChatCommands;
 export function activate(context: vscode.ExtensionContext) {
     const logger = Logger.getInstance();
     
-    logger.info('Juvo extension is now active!');
-    vscode.window.showInformationMessage('Juvo extension activated!');
+    logger.info('Juvo AI Assistant extension is now active!');
+    vscode.window.showInformationMessage('Juvo AI Assistant activated with memory capabilities!');
 
-    // Create the chat provider
+    // Create the chat provider (which initializes the Agent)
     chatProvider = new ReactChatProvider(context);
-    logger.info('Chat provider created');
 
-    // Create and register commands
-    chatCommands = new ChatCommands(context, chatProvider);
+    // Create and register commands with access to the agent
+    chatCommands = new ChatCommands(context, chatProvider, chatProvider.getAgent());
     chatCommands.registerCommands();
 
     // Register the webview provider
@@ -30,8 +29,6 @@ export function activate(context: vscode.ExtensionContext) {
             }
         }
     );
-    logger.info(`Webview provider registered for: ${ReactChatProvider.viewType}`);
-
     context.subscriptions.push(provider, chatProvider);
     
     // Auto-open the sidebar when extension activates
@@ -39,12 +36,11 @@ export function activate(context: vscode.ExtensionContext) {
         vscode.commands.executeCommand('workbench.view.extension.juvoContainer');
     }, 1000);
     
-    logger.info('Extension fully activated');
+    logger.info('Juvo AI Assistant fully initialized with agent memory system');
 }
 
 export function deactivate() {
     const logger = Logger.getInstance();
-    logger.info('Juvo extension is deactivated');
     
     if (chatProvider) {
         chatProvider.dispose();

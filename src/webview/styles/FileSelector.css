@@ -241,7 +241,7 @@
   border: 1px solid var(--juvo-border-primary) !important;
   border-radius: var(--juvo-radius-md) !important;
   box-shadow: var(--juvo-shadow-lg) !important;
-  max-height: 300px !important;
+  height: 105px;
   overflow-y: auto !important;
   overflow-x: hidden !important;
   z-index: 9999 !important;

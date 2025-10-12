@@ -21,6 +21,10 @@ export class ConfigService {
         };
     }
 
+    getAllConfig(): vscode.WorkspaceConfiguration {
+        return vscode.workspace.getConfiguration('juvo');
+    }
+
     async updateConfig(key: keyof ChatConfig, value: any): Promise<void> {
         const config = vscode.workspace.getConfiguration('juvo');
         await config.update(key, value, vscode.ConfigurationTarget.Global);

@@ -1,3 +1,8 @@
+/* ========================================
+   CHAT MESSAGE STYLES
+   ======================================== */
+
+/* Base Message Container */
 .chat-message {
   display: flex;
   margin-bottom: var(--juvo-space-lg);
@@ -19,7 +24,10 @@
   }
 }
 
-/* Avatar styling */
+/* ========================================
+   AVATAR STYLES
+   ======================================== */
+
 .avatar {
   width: 32px;
   height: 32px;
@@ -55,7 +63,7 @@
   color: white;
 }
 
-/* Avatar glow effect */
+/* Avatar glow effect on hover */
 .avatar::after {
   content: '';
   position: absolute;
@@ -73,7 +81,10 @@
   opacity: 1;
 }
 
-/* Message bubble */
+/* ========================================
+   MESSAGE BUBBLE
+   ======================================== */
+
 .bubble {
   max-width: 75%;
   padding: var(--juvo-space-md) var(--juvo-space-lg);
@@ -106,7 +117,24 @@
   border-radius: var(--juvo-radius-md);
 }
 
-/* Message alignment */
+/* Hover effects */
+.bubble:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--juvo-shadow-md);
+}
+
+.user-bubble:hover {
+  background: linear-gradient(135deg, var(--juvo-accent-hover) 0%, var(--juvo-accent) 100%);
+}
+
+.ai-bubble:hover {
+  background: var(--juvo-bg-hover);
+}
+
+/* ========================================
+   MESSAGE ALIGNMENT
+   ======================================== */
+
 .user-message {
   flex-direction: row-reverse;
 }
@@ -120,62 +148,262 @@
   margin-right: var(--juvo-space-2xl);
 }
 
-/* Message content */
-.message-content {
+/* ========================================
+   MARKDOWN CONTENT STYLES
+   ======================================== */
+
+.markdown-content {
   line-height: 1.6;
-  font-size: var(--juvo-font-size-base);
+  word-wrap: break-word;
 }
 
-.message-content p {
+/* Headings */
+.markdown-content h1,
+.markdown-content h2,
+.markdown-content h3,
+.markdown-content h4,
+.markdown-content h5,
+.markdown-content h6 {
+  margin: var(--juvo-space-sm) 0;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--juvo-text-primary);
+}
+
+.markdown-content h1 { 
+  font-size: 1.5em; 
+  margin-top: var(--juvo-space-md);
+  margin-bottom: var(--juvo-space-md);
+}
+.markdown-content h2 { 
+  font-size: 1.3em; 
+  margin-top: var(--juvo-space-md);
+}
+.markdown-content h3 { font-size: 1.15em; }
+.markdown-content h4 { font-size: 1.05em; }
+.markdown-content h5 { font-size: 0.95em; }
+.markdown-content h6 { font-size: 0.9em; }
+
+/* Paragraphs */
+.markdown-paragraph {
   margin: 0 0 var(--juvo-space-sm) 0;
+  line-height: 1.6;
 }
 
-.message-content p:last-child {
+.markdown-paragraph:last-child {
   margin-bottom: 0;
 }
 
-/* Code styling */
-.code-block {
-  background: var(--juvo-bg-secondary);
-  border: 1px solid var(--juvo-border-primary);
-  border-radius: var(--juvo-radius-md);
-  padding: var(--juvo-space-md);
+/* Lists */
+.markdown-list {
   margin: var(--juvo-space-sm) 0;
-  overflow-x: auto;
-  font-family: var(--vscode-editor-font-family), 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace;
-  font-size: var(--juvo-font-size-sm);
-  line-height: 1.4;
-  position: relative;
+  padding-left: var(--juvo-space-lg);
 }
 
-.code-block::before {
-  content: attr(class);
-  position: absolute;
-  top: var(--juvo-space-xs);
-  right: var(--juvo-space-sm);
-  font-size: var(--juvo-font-size-xs);
-  color: var(--juvo-text-muted);
-  text-transform: uppercase;
+.markdown-list li {
+  margin: var(--juvo-space-xs) 0;
+  line-height: 1.6;
+}
+
+.markdown-list .markdown-list {
+  margin-top: var(--juvo-space-xs);
+  margin-bottom: var(--juvo-space-xs);
+}
+
+/* Blockquotes */
+.markdown-blockquote {
+  margin: var(--juvo-space-sm) 0;
+  padding: var(--juvo-space-sm) var(--juvo-space-md);
+  border-left: 3px solid var(--juvo-accent);
+  background: var(--juvo-bg-secondary);
+  border-radius: var(--juvo-radius-sm);
+  font-style: italic;
+  color: var(--juvo-text-secondary);
+}
+
+.user-bubble .markdown-blockquote {
+  background: rgba(255, 255, 255, 0.1);
+  border-left-color: rgba(255, 255, 255, 0.5);
+  color: inherit;
+}
+
+/* Links */
+.markdown-content a {
+  color: var(--juvo-accent);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--juvo-accent);
+  transition: all var(--juvo-transition-fast);
   font-weight: 500;
 }
 
-.code-block code {
-  background: none;
-  padding: 0;
-  border: none;
-  font-size: inherit;
-  color: var(--vscode-editor-foreground);
+.markdown-content a:hover {
+  color: var(--juvo-accent-hover);
+  border-bottom-style: solid;
 }
 
+.user-bubble .markdown-content a {
+  color: inherit;
+  border-bottom-color: rgba(255, 255, 255, 0.6);
+  font-weight: 600;
+}
+
+.user-bubble .markdown-content a:hover {
+  border-bottom-color: rgba(255, 255, 255, 1);
+}
+
+/* Text formatting */
+.markdown-content strong {
+  font-weight: 600;
+  color: var(--juvo-text-primary);
+}
+
+.markdown-content em {
+  font-style: italic;
+  opacity: 0.95;
+}
+
+.markdown-content del {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+/* Horizontal rules */
+.markdown-content hr {
+  margin: var(--juvo-space-md) 0;
+  border: none;
+  border-top: 1px solid var(--juvo-border-primary);
+  opacity: 0.5;
+}
+
+/* User bubble text color overrides */
+.user-bubble .markdown-content h1,
+.user-bubble .markdown-content h2,
+.user-bubble .markdown-content h3,
+.user-bubble .markdown-content h4,
+.user-bubble .markdown-content h5,
+.user-bubble .markdown-content h6,
+.user-bubble .markdown-content strong {
+  color: inherit;
+}
+
+/* ========================================
+   CODE STYLES
+   ======================================== */
+
+/* Inline code */
 .inline-code {
   background: var(--juvo-bg-secondary);
   color: var(--vscode-textPreformat-foreground);
   padding: 2px 6px;
   border-radius: var(--juvo-radius-sm);
-  font-family: var(--vscode-editor-font-family), monospace;
+  font-family: var(--vscode-editor-font-family), 'Fira Code', 'Cascadia Code', monospace;
   font-size: 0.9em;
   border: 1px solid var(--juvo-border-primary);
+  /* white-space: nowrap; */
 }
+
+.user-bubble .inline-code {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.3);
+  color: inherit;
+}
+
+/* Code blocks - SyntaxHighlighter container */
+.code-block {
+  margin: var(--juvo-space-sm) 0 !important;
+  font-family: var(--vscode-editor-font-family), 'Fira Code', 'Cascadia Code', monospace !important;
+}
+
+.code-block pre {
+  margin: 0 !important;
+  padding: var(--juvo-space-md) !important;
+  overflow-x: auto;
+  border-radius: var(--juvo-radius-md) !important;
+}
+
+.code-block code {
+  background: none !important;
+  padding: 0 !important;
+  font-size: var(--juvo-font-size-sm) !important;
+  line-height: 1.5 !important;
+}
+
+/* ========================================
+   TABLE STYLES
+   ======================================== */
+
+.table-wrapper {
+  overflow-x: auto;
+  margin: var(--juvo-space-sm) 0;
+}
+
+.markdown-content table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  border-radius: var(--juvo-radius-md);
+  overflow: hidden;
+  box-shadow: var(--juvo-shadow-sm);
+}
+
+.markdown-content th,
+.markdown-content td {
+  padding: var(--juvo-space-sm) var(--juvo-space-md);
+  border-right: 1px solid var(--juvo-border-primary);
+  border-bottom: 1px solid var(--juvo-border-primary);
+  text-align: left;
+}
+
+.markdown-content th:last-child,
+.markdown-content td:last-child {
+  border-right: none;
+}
+
+.markdown-content tr:last-child td {
+  border-bottom: none;
+}
+
+.markdown-content th {
+  background: var(--juvo-bg-secondary);
+  font-weight: 600;
+  color: var(--juvo-text-primary);
+}
+
+.markdown-content tbody tr:hover {
+  background: var(--juvo-bg-hover);
+}
+
+.user-bubble table {
+  box-shadow: none;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.user-bubble th {
+  background: rgba(255, 255, 255, 0.1);
+  color: inherit;
+}
+
+.user-bubble th,
+.user-bubble td {
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+/* ========================================
+   IMAGE STYLES
+   ======================================== */
+
+.markdown-image {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--juvo-radius-md);
+  margin: var(--juvo-space-sm) 0;
+  box-shadow: var(--juvo-shadow-sm);
+  display: block;
+}
+
+/* ========================================
+   SPECIAL STATES
+   ======================================== */
 
 /* Timestamp */
 .timestamp {
@@ -238,14 +466,55 @@
 /* Error state */
 .error-content {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--juvo-space-sm);
   color: var(--juvo-error);
+  padding: var(--juvo-space-md);
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  border-radius: var(--juvo-radius-md);
 }
 
+.error-details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--juvo-space-sm);
+  flex: 1;
+}
 
 .error-message {
-  flex: 1;
+  font-size: var(--juvo-font-size-sm);
+  line-height: 1.4;
+}
+
+.retry-button {
+  display: flex;
+  align-items: center;
+  gap: var(--juvo-space-xs);
+  padding: var(--juvo-space-xs) var(--juvo-space-sm);
+  background: var(--juvo-error);
+  color: white;
+  border: none;
+  border-radius: var(--juvo-radius-sm);
+  font-size: var(--juvo-font-size-xs);
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  align-self: flex-start;
+}
+
+.retry-button:hover {
+  background: #dc2626;
+  transform: translateY(-1px);
+}
+
+.retry-button:active {
+  transform: translateY(0);
+}
+
+.retry-button svg {
+  width: 14px;
+  height: 14px;
 }
 
 .chat-message.error .bubble {
@@ -253,30 +522,44 @@
   border-color: rgba(244, 67, 54, 0.3);
 }
 
-/* Hover effects */
-.bubble:hover {
-  transform: translateY(-1px);
-  box-shadow: var(--juvo-shadow-md);
+/* ========================================
+   UTILITY STYLES
+   ======================================== */
+
+/* Task lists (GitHub Flavored Markdown) */
+.markdown-content input[type="checkbox"] {
+  margin-right: var(--juvo-space-xs);
 }
 
-.user-bubble:hover {
-  background: linear-gradient(135deg, var(--juvo-accent-hover) 0%, var(--juvo-accent) 100%);
+.markdown-content ul.contains-task-list {
+  list-style: none;
+  padding-left: var(--juvo-space-md);
 }
 
-.ai-bubble:hover {
-  background: var(--juvo-bg-hover);
+/* First and last child margins */
+.markdown-content > *:first-child {
+  margin-top: 0;
+}
+
+.markdown-content > *:last-child {
+  margin-bottom: 0;
 }
 
 /* Selection styling */
-.message-content::selection {
+.markdown-content::selection,
+.markdown-content *::selection {
   background: rgba(255, 255, 255, 0.2);
 }
 
-.user-bubble .message-content::selection {
+.user-bubble .markdown-content::selection,
+.user-bubble .markdown-content *::selection {
   background: rgba(255, 255, 255, 0.3);
 }
 
-/* Responsive design */
+/* ========================================
+   RESPONSIVE DESIGN
+   ======================================== */
+
 @media (max-width: 480px) {
   .bubble {
     max-width: 85%;
@@ -299,9 +582,24 @@
     margin-left: 0;
     margin-right: 0;
   }
+  
+  .markdown-content h1 { font-size: 1.3em; }
+  .markdown-content h2 { font-size: 1.2em; }
+  .markdown-content h3 { font-size: 1.1em; }
+  
+  .markdown-list {
+    padding-left: var(--juvo-space-md);
+  }
+  
+  .code-block code {
+    font-size: 0.85em !important;
+  }
 }
 
-/* Accessibility */
+/* ========================================
+   ACCESSIBILITY
+   ======================================== */
+
 @media (prefers-reduced-motion: reduce) {
   .chat-message {
     animation: none;
@@ -309,21 +607,28 @@
   
   .loading-dots span {
     animation: none;
+    opacity: 0.7;
   }
   
   .bubble:hover {
     transform: none;
   }
+  
+  .retry-button:hover {
+    transform: none;
+  }
 }
 
-/* High contrast mode */
 @media (prefers-contrast: high) {
   .bubble {
     border-width: 2px;
   }
   
-  .code-block,
   .inline-code {
     border-width: 2px;
+  }
+  
+  .markdown-content table {
+    border: 2px solid var(--juvo-border-primary);
   }
 }

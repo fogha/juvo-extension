@@ -42,17 +42,23 @@ export interface ChatConfig {
 }
 
 export interface WebviewMessage {
-    type: 'sendMessage' | 'getFileTree' | 'readFile' | 'getContext';
+    type: 'sendMessage' | 'getFileTree' | 'readFile' | 'getContext' | 'clearMemory' | 'searchMemory' | 'getMemoryStatus' | 'exportMemory' | 'getConfig';
     text?: string;
     filePath?: string;
     selectedFiles?: { path: string; type: 'file' | 'folder' }[];
+    query?: string;
+    limit?: number;
 }
 
 export interface ExtensionMessage {
-    type: 'chatResponse' | 'fileTreeUpdate' | 'fileContentUpdate' | 'error' | 'contextUpdate';
+    type: 'chatResponse' | 'fileTreeUpdate' | 'fileContentUpdate' | 'error' | 'contextUpdate' | 'memoryStatus' | 'memorySearchResults' | 'memoryExported' | 'configUpdate';
     message?: string;
     fileTree?: FileTreeNode;
     filePath?: string;
     content?: string;
     context?: WorkspaceContext;
+    memoryStats?: any;
+    searchResults?: any;
+    exportData?: any;
+    config?: ChatConfig;
 }

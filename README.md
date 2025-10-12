@@ -1,30 +1,52 @@
-# Juvo AI Chat Extension
+# Juvo AI Assistant Extension
 
-An AI-powered chat assistant for VS Code with code context awareness and file writing capabilities.
+An intelligent AI-powered coding assistant for VS Code with advanced memory capabilities, code context awareness, and support for multiple AI providers.
 
 ## Features
 
-- **AI Chat Interface**: Interactive chat with AI models (OpenAI GPT-4, Claude, etc.)
-- **Code Context Awareness**: Automatically includes current file context in conversations
-- **Multiple AI Models**: Support for GPT-4, GPT-3.5-turbo, Claude-3-sonnet, and Claude-3-haiku
-- **Configurable Context**: Adjust how much context to include in conversations
-- **File Integration**: Chat directly about your code with full context
+### 🤖 Intelligent AI Agent
+- **Memory System**: Persistent short-term and long-term memory across sessions
+- **Workspace Learning**: Automatically learns and remembers your codebase patterns
+- **Context-Aware Responses**: Understands your project structure and coding style
+- **Conversation History**: Maintains conversation context with smart summarization
 
-## Getting Started
+### 🔌 Multiple AI Provider Support
+- **OpenRouter**: Access to 100+ models (Claude, GPT-4, Llama, etc.)
+- **Custom Endpoints**: Support for local LLMs and custom AI services
+- **Flexible Configuration**: Easy switching between providers and models
 
-1. Install the extension
-2. Set your API key in VS Code settings (search for "Juvo")
-3. Open the command palette (`Cmd+Shift+P` / `Ctrl+Shift+P`)
-4. Run "Juvo: Open AI Chat" or click the chat icon in the editor title bar
+### 💻 Code Integration
+- **File Context Awareness**: Automatically includes relevant file context
+- **Multi-file Support**: Select and include multiple files in conversations
+- **Real-time Code Analysis**: Understands your current workspace state
+- **Smart Context Management**: Optimizes context size for better responses
 
-## Configuration
+### 🧠 Advanced Memory Features
+- **Persistent Memory**: Remembers important information across VS Code sessions
+- **Workspace Isolation**: Separate memory contexts for different projects
+- **Auto-learning**: Continuously learns from your interactions
 
-Go to VS Code Settings and search for "Juvo" to configure:
+## Quick Start
 
-- **API Key**: Your OpenAI or Anthropic API key
-- **Model**: Choose between different AI models
-- **Max Context Lines**: Maximum number of code lines to include as context
-- **Auto Include Open Files**: Automatically include open files as context
+### Configuration
+1. Open VS Code Settings (`Cmd+P` / `Ctrl+P`), search for settings
+2. In the extensions tab, search for "Juvo"
+3. Configure:
+   - **Endpoint**: Your AI provider's endpoint URL
+   - **API Key**: Your API key
+   - **Model**: Your preferred model name
+
+## Supported Providers
+
+### OpenRouter (Recommended)
+- **Endpoint**: `https://openrouter.ai/api/v1/chat/completions`
+- **Models**: `anthropic/claude-3.5-sonnet`, `openai/gpt-4`, `meta-llama/llama-3.1-8b-instruct`, and 100+ more
+- **Get API Key**: [openrouter.ai/keys](https://openrouter.ai/keys)
+
+### Local/Custom LLMs
+- **LM Studio**: `http://localhost:1234/v1/chat/completions`
+- **Ollama**: `http://localhost:11434/v1/chat/completions`
+- **Any OpenAI-compatible endpoint**
 
 ## Development
 
@@ -91,12 +113,6 @@ npm run dev:webview  # Watches and auto-builds React components
 #### Full Development Setup
 Run both watchers simultaneously for complete development:
 
-**Terminal 1:**
-```bash
-npm run watch
-```
-
-**Terminal 2:**
 ```bash
 npm run dev:webview
 ```
@@ -119,13 +135,32 @@ npm run dev:webview
 juvo-extension/
 ├── src/                          # Extension source code
 │   ├── extension.ts             # Main extension entry point
-│   ├── chatProvider.ts          # Chat provider logic
+│   ├── agent/                   # AI Agent system
+│   │   ├── Agent.ts            # Core agent logic
+│   │   ├── Memory.ts           # Memory management
+│   │   └── index.ts            # Agent exports
 │   ├── commands/                # VS Code commands
+│   │   └── chatCommands.ts     # Chat-related commands
+│   ├── providers/               # VS Code providers
+│   │   └── reactChatProvider.ts # Chat webview provider
 │   ├── services/                # Core services
+│   │   ├── aiService.ts        # AI API integration
+│   │   ├── configService.ts    # Configuration management
+│   │   └── fileService.ts      # File operations
 │   ├── types/                   # TypeScript type definitions
+│   │   ├── agent.ts            # Agent-related types
+│   │   ├── chat.ts             # Chat-related types
+│   │   └── index.ts            # Type exports
+│   ├── utils/                   # Utility functions
+│   │   └── logger.ts           # Logging utility
 │   └── webview/                 # React webview components
 │       ├── components/          # React components
+│       │   ├── ChatApp.tsx     # Main chat interface
+│       │   ├── ChatMessage.tsx # Message component
+│       │   ├── MessageInput.tsx # Input component
+│       │   └── FileSelector.tsx # File selection
 │       ├── styles/              # CSS styles
+│       ├── icons/               # Icon components
 │       └── index.tsx            # Webview entry point
 ├── out/                         # Compiled TypeScript output
 ├── media/                       # Built webview assets
@@ -188,14 +223,36 @@ To package the extension as a `.vsix` file for distribution:
    code --install-extension juvo-0.0.1.vsix
    ```
 
-## Commands
+## Configuration Options
 
-- `juvo.openChat`: Opens the Juvo AI chat interface
+All settings can be found in VS Code Settings under "Juvo":
+
+- **juvo.endpoint**: AI endpoint URL
+- **juvo.apiKey**: API key for your AI service
+- **juvo.model**: Model name (e.g., `anthropic/claude-3.5-sonnet`)
+- **juvo.temperature**: Response creativity (0-2, default: 0.7)
+- **juvo.maxTokens**: Maximum response length (default: 2000)
+- **juvo.maxContextLines**: Maximum code lines to include (default: 500)
+- **juvo.autoIncludeOpenFiles**: Auto-include open files as context
+- **juvo.memory.maxShortTermMessages**: Short-term memory size (default: 20)
+- **juvo.memory.maxLongTermItems**: Long-term memory size (default: 1000)
+- **juvo.memory.retentionDays**: Memory retention period (default: 30)
+
+## Troubleshooting
+
+### "No auth credentials found"
+1. Manually set your API key in VS Code settings (search for "Juvo")
+2. Reload VS Code window after configuration
+
+### Extension not responding
+1. Check **"Juvo: Show Status"** for configuration issues
+2. Verify your API key is valid
+3. Check VS Code Output panel for errors
 
 ## Requirements
-
 - VS Code 1.74.0 or higher
-- API key for your chosen AI service (OpenAI or Anthropic)
+- API key for your chosen AI service (OpenRouter, OpenAI, etc.)
+- Internet connection (unless using local LLM)
 
 ## License
 

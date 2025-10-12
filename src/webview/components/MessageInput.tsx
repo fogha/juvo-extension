@@ -1,18 +1,19 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Send } from 'lucide-react';
-import { PaperclipIcon } from '../icons';
+import { Send, FileText } from 'lucide-react';
 import '../styles/MessageInput.css';
 
 interface MessageInputProps {
   onSendMessage: (message: string) => void;
   selectedFiles: {path: string; type: 'file' | 'folder'}[];
   isLoading?: boolean;
+  autoContextEnabled?: boolean;
 }
 
 export const MessageInput: React.FC<MessageInputProps> = ({ 
   onSendMessage, 
   selectedFiles,
-  isLoading = false
+  isLoading = false,
+  autoContextEnabled = true
 }) => {
   const [message, setMessage] = useState('');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -102,6 +103,12 @@ export const MessageInput: React.FC<MessageInputProps> = ({
         <div className="keyboard-hint">
           <span className="kbd">Enter</span> to send, <span className="kbd">Shift + Enter</span> for new line
         </div>
+        {autoContextEnabled && (
+          <div className="context-indicator" title="Auto-context enabled: Open tabs will be automatically included">
+            <FileText size={12} />
+            <span>Auto-context enabled</span>
+          </div>
+        )}
       </div>
     </div>
   );

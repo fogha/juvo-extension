@@ -64,8 +64,7 @@
   box-shadow: var(--juvo-shadow-sm);
   position: relative;
   overflow: hidden;
-  width: 80px !important;
-  height: 32px;
+  padding: 4px 10px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -150,6 +149,20 @@
   color: var(--juvo-error);
 }
 
+/* Context indicator */
+.context-indicator {
+  display: flex;
+  align-items: center;
+  gap: var(--juvo-space-xs);
+  color: var(--juvo-accent);
+  font-size: var(--juvo-font-size-xs);
+  opacity: 0.8;
+}
+
+.context-indicator svg {
+  opacity: 0.7;
+}
+
 /* Loading state */
 .message-input-container.loading .message-input {
   opacity: 0.7;
@@ -172,14 +185,7 @@
   }
   
   .message-input {
-    padding: var(--juvo-space-sm) var(--juvo-space-md);
     font-size: var(--juvo-font-size-sm);
-  }
-  
-  .send-button {
-    padding: var(--juvo-space-sm) var(--juvo-space-lg);
-    min-width: 60px;
-    height: 36px;
   }
   
   .input-hints {

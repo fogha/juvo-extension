@@ -1,7 +1,7 @@
 {
   "name": "juvo",
-  "displayName": "Juvo AI Chat",
-  "description": "AI-powered chat assistant with code context awareness and file writing capabilities",
+  "displayName": "Juvo",
+  "description": "AI-powered coding assistant with code context awareness and file writing capabilities",
   "version": "0.0.1",
   "engines": {
     "vscode": "^1.74.0"
@@ -33,14 +33,15 @@
         "icon": "$(sidebar-expand)"
       },
       {
-        "command": "juvo.configureEndpoint",
-        "title": "Configure Endpoint",
-        "icon": "$(globe)"
-      },
-      {
         "command": "juvo.showStatus",
         "title": "Show Status",
         "icon": "$(info)"
+      },
+
+      {
+        "command": "juvo.clearConversation",
+        "title": "Clear Current Conversation",
+        "icon": "$(clear-all)"
       }
     ],
     "menus": {
@@ -63,6 +64,10 @@
         {
           "command": "juvo.showStatus",
           "title": "Juvo: Show Status"
+        },
+        {
+          "command": "juvo.clearConversation",
+          "title": "Juvo: Clear Current Conversation"
         }
       ]
     },
@@ -70,7 +75,7 @@
       "activitybar": [
         {
           "id": "juvoContainer",
-          "title": "Juvo AI Chat",
+          "title": "Juvo",
           "icon": "$(comment-discussion)"
         }
       ]
@@ -91,20 +96,92 @@
         "juvo.endpoint": {
           "type": "string",
           "default": "",
-          "description": "AI chat endpoint URL",
+          "description": "Chat endpoint URL (supports custom, OpenAI, and LLM Studio formats)",
           "order": 1
+        },
+        "juvo.apiKey": {
+          "type": "string",
+          "default": "",
+          "description": "API key for OpenAI or other services (optional for LLM Studio)",
+          "order": 2
+        },
+        "juvo.model": {
+          "type": "string",
+          "default": "gpt-3.5-turbo",
+          "description": "Model name for OpenAI-compatible endpoints",
+          "order": 3
+        },
+        "juvo.temperature": {
+          "type": "number",
+          "default": 0.7,
+          "minimum": 0,
+          "maximum": 2,
+          "description": "Temperature for AI responses (0 = deterministic, 1 = very creative)",
+          "order": 4
+        },
+        "juvo.maxTokens": {
+          "type": "number",
+          "default": 2000,
+          "minimum": 100,
+          "maximum": 8000,
+          "description": "Maximum tokens for AI responses",
+          "order": 5
         },
         "juvo.maxContextLines": {
           "type": "number",
           "default": 500,
           "description": "Maximum number of lines to include as context",
-          "order": 2
+          "order": 6
         },
         "juvo.autoIncludeOpenFiles": {
           "type": "boolean",
           "default": true,
-          "description": "Automatically include open files as context",
-          "order": 3
+          "description": "Automatically include open tabs as context for AI responses",
+          "order": 7
+        },
+        "juvo.memory.maxShortTermMessages": {
+          "type": "number",
+          "default": 20,
+          "minimum": 5,
+          "maximum": 100,
+          "description": "Maximum number of messages to keep in short-term memory",
+          "order": 8
+        },
+        "juvo.memory.maxLongTermItems": {
+          "type": "number",
+          "default": 1000,
+          "minimum": 100,
+          "maximum": 10000,
+          "description": "Maximum number of items to keep in long-term memory",
+          "order": 9
+        },
+        "juvo.memory.retentionDays": {
+          "type": "number",
+          "default": 30,
+          "minimum": 1,
+          "maximum": 365,
+          "description": "Number of days to retain memory items",
+          "order": 10
+        },
+        "juvo.memory.enableWorkspaceIsolation": {
+          "type": "boolean",
+          "default": true,
+          "description": "Keep memory separate for each workspace",
+          "order": 11
+        },
+        "juvo.agent.autoLearn": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable automatic learning from interactions",
+          "order": 12
+        },
+        "juvo.agent.contextWindow": {
+          "type": "number",
+          "default": 10,
+          "minimum": 3,
+          "maximum": 50,
+          "description": "Number of previous messages to include in context",
+          "order": 13
         }
       }
     }
@@ -121,16 +198,22 @@
   },
   "dependencies": {
     "@vscode/webview-ui-toolkit": "^1.4.0",
+    "axios": "^1.12.2",
     "lucide-react": "^0.545.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-dropdown-tree-select": "^2.8.0",
-    "react-resizable-panels": "^3.0.6"
+    "react-markdown": "^10.1.0",
+    "react-resizable-panels": "^3.0.6",
+    "react-syntax-highlighter": "^15.6.6",
+    "remark-gfm": "^4.0.1",
+    "uuid": "^13.0.0"
   },
   "devDependencies": {
     "@types/node": "16.x",
     "@types/react": "^18.2.0",
     "@types/react-dom": "^18.2.0",
+    "@types/react-syntax-highlighter": "^15.5.13",
     "@types/vscode": "^1.74.0",
     "css-loader": "^6.8.0",
     "html-webpack-plugin": "^5.5.0",
