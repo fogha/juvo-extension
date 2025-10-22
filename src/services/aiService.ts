@@ -3,7 +3,6 @@ import { ConfigService } from './configService';
 import { Logger } from '../utils/logger';
 import { AgentMessage } from '../types/agent';
 
-// Generic request format - send exactly what the model expects
 interface GenericRequest {
     model: string;
     messages: Array<{
@@ -15,7 +14,6 @@ interface GenericRequest {
     stream?: boolean;
 }
 
-// Generic response format - extract content from whatever structure is returned
 interface GenericResponse {
     choices?: Array<{
         message?: {
@@ -23,7 +21,6 @@ interface GenericResponse {
         };
         text?: string;
     }>;
-    // Fallback fields for different response formats
     response?: string;
     content?: string;
     text?: string;
@@ -55,10 +52,9 @@ export class AIService {
 
     private initializeConfig(): void {
         const config = ConfigService.getInstance().getConfig();
-        this.endpoint = config.endpoint || null;
-        
-        // Get configuration values
         const fullConfig = ConfigService.getInstance().getAllConfig();
+        
+        this.endpoint = config.endpoint || null;
         this.model = fullConfig.get('model') || 'model-name';
         this.temperature = fullConfig.get('temperature') || 0.7;
         this.maxTokens = fullConfig.get('maxTokens') || 2000;
@@ -87,7 +83,6 @@ export class AIService {
         }
     }
 
-    // Build messages array
     private buildMessages(message: string, context?: WorkspaceContext): Array<{role: 'system' | 'user' | 'assistant', content: string}> {
         const messages: Array<{role: 'system' | 'user' | 'assistant', content: string}> = [];
         
@@ -95,11 +90,21 @@ export class AIService {
         if (context) {
             messages.push({
                 role: 'system',
-                content: 'You are Juvo, an intelligent VS Code assistant. Use the provided workspace context to give accurate, helpful responses about the code and project.'
+                content: `You are Juvo, an intelligent VS Code assistant with file editing capabilities. Use the provided workspace context to give accurate, helpful responses about the code and project.
+
+File Editing - BE EXTREMELY PROACTIVE:
+When users ask for ANY change, fix, or feature, IMMEDIATELY show the complete updated code in a code block.
+The system AUTOMATICALLY detects code blocks and applies them to the current file.
+
+SIMPLE WORKFLOW:
+1. User asks: "Add error handling"
+2. You respond: "I've added error handling:" followed by complete code in markdown code fence
+3. System automatically applies it - NO JSON needed (though you can include it)
+
+Show COMPLETE, WORKING code every time - no placeholders or abbreviated code.`
             });
         }
         
-        // Add user message with context
         messages.push({
             role: 'user',
             content: this.buildUserMessage(message, context)
@@ -108,7 +113,6 @@ export class AIService {
         return messages;
     }
 
-    // Generic request method - works with any endpoint
     private async sendRequest(messages: Array<{role: 'system' | 'user' | 'assistant', content: string}>): Promise<string> {
         const requestBody: GenericRequest = {
             model: this.model,
@@ -122,7 +126,6 @@ export class AIService {
             'Content-Type': 'application/json',
         };
 
-        // Add authorization header if API key is provided
         if (this.apiKey) {
             headers['Authorization'] = `Bearer ${this.apiKey}`;
         }
@@ -139,14 +142,10 @@ export class AIService {
         }
 
         const data: GenericResponse = await response.json();
-        
-        // Try to extract content from various possible response formats
         return this.extractContent(data);
     }
 
-    // Extract content from response regardless of format
     private extractContent(data: GenericResponse): string {
-        // Try OpenAI-style format first
         if (data.choices && data.choices.length > 0) {
             const choice = data.choices[0];
             if (choice.message?.content) {
@@ -157,16 +156,13 @@ export class AIService {
             }
         }
         
-        // Try direct response fields
         if (data.response) return data.response;
         if (data.content) return data.content;
         if (data.text) return data.text;
         
-        // If nothing found, throw error
         throw new Error('Could not extract response content from API response');
     }
 
-    // Enhanced method to support conversation history
     async sendMessageWithHistory(messages: AgentMessage[], context?: WorkspaceContext): Promise<string> {
         if (!this.endpoint) {
             throw new Error('AI endpoint not configured. Please set your endpoint URL in Juvo settings.');

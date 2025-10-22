@@ -34,10 +34,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({ message, onRetry }) =>
       thoughts.push(match[1].trim());
     }
     
-    // Log thoughts for debugging
-    if (thoughts.length > 0) {
-      console.debug('AI thoughts:', thoughts);
-    }
+    // Thoughts are filtered out from display
     
     const displayContent = content.replace(thinkRegex, '').trim();
     return { displayContent, thoughts };
@@ -51,27 +48,29 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({ message, onRetry }) =>
       const language = match ? match[1] : '';
       
       if (!inline && language) {
+        const codeContent = String(children).replace(/\n$/, '');
         return (
           <SyntaxHighlighter
             style={oneDark}
             language={language}
             PreTag="div"
             className="code-block"
-            showLineNumbers={false}
+            showLineNumbers={true}
+            wrapLines={true}
             customStyle={{
               margin: 'var(--juvo-space-sm) 0',
               borderRadius: 'var(--juvo-radius-md)',
               fontSize: 'var(--juvo-font-size-sm)',
               background: 'var(--juvo-bg-secondary)',
               border: '1px solid var(--juvo-border-primary)',
+              padding: 'var(--juvo-space-md)',
             }}
           >
-            {String(children).replace(/\n$/, '')}
+            {codeContent}
           </SyntaxHighlighter>
         );
       }
       
-      // Inline code
       return (
         <code className="inline-code" {...props}>
           {children}

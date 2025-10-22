@@ -1,5 +1,5 @@
 :root {
-  /* Enhanced color palette based on VS Code dark theme */
+  /* Colors - VS Code theme integration */
   --juvo-bg-primary: var(--vscode-sideBar-background);
   --juvo-bg-secondary: var(--vscode-editor-background);
   --juvo-bg-tertiary: var(--vscode-input-background);
@@ -22,7 +22,7 @@
   --juvo-warning: #FF9800;
   --juvo-error: #F44336;
   
-  /* Shadows for depth */
+  /* Shadows */
   --juvo-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.2);
   --juvo-shadow-md: 0 4px 6px rgba(0, 0, 0, 0.3);
   --juvo-shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.4);
@@ -31,7 +31,6 @@
   --juvo-radius-sm: 4px;
   --juvo-radius-md: 8px;
   --juvo-radius-lg: 12px;
-  --juvo-radius-xl: 16px;
   
   /* Spacing */
   --juvo-space-xs: 4px;
@@ -46,12 +45,10 @@
   --juvo-font-size-sm: 12px;
   --juvo-font-size-base: 13px;
   --juvo-font-size-lg: 14px;
-  --juvo-font-size-xl: 16px;
   
   /* Transitions */
   --juvo-transition-fast: 150ms ease-in-out;
   --juvo-transition-normal: 250ms ease-in-out;
-  --juvo-transition-slow: 350ms ease-in-out;
 }
 
 * {

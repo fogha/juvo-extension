@@ -2,11 +2,24 @@
   "name": "juvo",
   "displayName": "Juvo",
   "description": "AI-powered coding assistant with code context awareness and file writing capabilities",
-  "version": "0.0.1",
+  "version": "0.0.3",
+  "license": "MIT",
+  "publisher": "ArmandCollins",
+  "icon": "icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/fogha/juvo-extension"
+  },
+  "bugs": {
+    "url": "https://github.com/fogha/juvo-extension/issues"
+  },
+  "homepage": "https://github.com/fogha/juvo-extension#readme",
   "engines": {
     "vscode": "^1.74.0"
   },
   "categories": [
+    "Chat",
+    "Programming Languages",
     "Other"
   ],
   "keywords": [
@@ -17,7 +30,14 @@
     "context"
   ],
   "activationEvents": [
-    "*"
+    "onView:juvoContainer",
+    "onCommand:juvo.advancedSettings",
+    "onCommand:juvo.writeFile",
+    "onCommand:juvo.applyTextEdits",
+    "onCommand:juvo.diffAndApply",
+    "onCommand:juvo.createBehaviorFile",
+    "onCommand:juvo.getBehaviorConfig",
+    "onCommand:juvo.openFile"
   ],
   "main": "./out/extension.js",
   "contributes": {
@@ -37,7 +57,6 @@
         "title": "Show Status",
         "icon": "$(info)"
       },
-
       {
         "command": "juvo.clearConversation",
         "title": "Clear Current Conversation",
@@ -56,10 +75,6 @@
         {
           "command": "juvo.openChat",
           "title": "Juvo: Open AI Chat"
-        },
-        {
-          "command": "juvo.configureEndpoint",
-          "title": "Juvo: Configure Endpoint"
         },
         {
           "command": "juvo.showStatus",

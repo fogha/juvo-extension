@@ -15,11 +15,14 @@ An intelligent AI-powered coding assistant for VS Code with advanced memory capa
 - **Custom Endpoints**: Support for local LLMs and custom AI services
 - **Flexible Configuration**: Easy switching between providers and models
 
-### 💻 Code Integration
+### 💻 Code Integration & Editing
 - **File Context Awareness**: Automatically includes relevant file context
 - **Multi-file Support**: Select and include multiple files in conversations
 - **Real-time Code Analysis**: Understands your current workspace state
 - **Smart Context Management**: Optimizes context size for better responses
+- **File Editing**: AI can create and modify files with your approval
+- **Precise Edits**: Apply targeted changes to specific code sections
+- **Safety Controls**: Configurable permissions and path restrictions
 
 ### 🧠 Advanced Memory Features
 - **Persistent Memory**: Remembers important information across VS Code sessions
@@ -47,6 +50,68 @@ An intelligent AI-powered coding assistant for VS Code with advanced memory capa
 - **LM Studio**: `http://localhost:1234/v1/chat/completions`
 - **Ollama**: `http://localhost:11434/v1/chat/completions`
 - **Any OpenAI-compatible endpoint**
+
+## 📝 File Editing Capabilities
+
+Juvo **proactively** creates and modifies code files during conversations. Just describe what you want, and Juvo implements it automatically.
+
+### How It Works
+
+Juvo understands your intent and takes action immediately - no need to explicitly ask it to edit files:
+
+#### **Create New Files**
+```
+"Create a new utility file at src/utils/dateFormatter.ts for date formatting"
+"Write a logger service in src/services/logger.ts"
+"Add a new component at src/components/Button.tsx"
+```
+
+#### **Modify Existing Code**
+```
+"Refactor the authentication function to use async/await"
+"Update the API endpoint in config.ts to use the new URL"
+"Add error handling to the login function"
+"Fix the bug in the calculateTotal function"
+"Rewrite this file to use TypeScript"
+"Add JSDoc comments to this file"
+```
+
+The AI understands when you're referring to the **currently open file** and will automatically apply changes to it.
+
+#### **Precise Edits**
+The AI automatically applies targeted changes to specific lines without rewriting entire files.
+
+### Natural File Editing
+
+Juvo's AI agent is trained to:
+- **Understand when to edit files** based on your requests
+- **Choose the right editing method** (create new file vs. modify existing)
+- **Apply precise edits** to minimize changes and preserve your code
+- **Explain changes** clearly before and after execution
+- **Request permission** based on your security settings
+
+### Behavior Configuration (`.juvo/agent.json`)
+
+Control how Juvo interacts with your files:
+
+```json
+{
+  "name": "Juvo Project Agent",
+  "writePermissions": "ask",
+  "allowedPaths": ["src/**", "tests/**"],
+  "blockedPaths": ["node_modules/**", ".git/**"],
+  "patchPreview": true
+}
+```
+
+**Create behavior file:**
+- Ask in chat: "Create a Juvo behavior configuration file"
+- Or manually create `.juvo/agent.json` in your project root
+
+**Permission Modes:**
+- `"ask"` - Prompt for each file operation (recommended)
+- `"always"` - Allow all operations automatically
+- `"never"` - Block all file modifications
 
 ## Development
 

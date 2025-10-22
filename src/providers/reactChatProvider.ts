@@ -3,10 +3,12 @@ import * as path from 'path';
 import { FileService } from '../services/fileService';
 import { ConfigService } from '../services/configService';
 import { AIService } from '../services/aiService';
+import { WorkspaceIndexService } from '../services/workspaceIndexService';
 import { Logger } from '../utils/logger';
 import { Agent } from '../agent';
 import { MemoryConfig, LLMConfig, AgentConfig } from '../types/agent';
 import { WebviewMessage, ExtensionMessage, WorkspaceContext } from '../types/chat';
+import { fileExists, resolveWorkspacePath } from '../utils/fileUtils';
 
 export class ReactChatProvider implements vscode.WebviewViewProvider {
     public static readonly viewType = 'juvoChatView';
@@ -109,6 +111,18 @@ export class ReactChatProvider implements vscode.WebviewViewProvider {
                                 fileTree: fileTree || undefined
                             });
                             break;
+                        case 'getAllFiles':
+                            const workspaceIndex = WorkspaceIndexService.getInstance();
+                            const allFiles = workspaceIndex.getAllFiles().map(f => ({
+                                path: f.path,
+                                name: f.name,
+                                language: f.language
+                            }));
+                            this.postMessage({
+                                type: 'allFilesUpdate',
+                                files: allFiles
+                            });
+                            break;
                         case 'readFile':
                             if (message.filePath) {
                                 const content = await fileService.readFile(message.filePath);
@@ -146,6 +160,36 @@ export class ReactChatProvider implements vscode.WebviewViewProvider {
                             this.postMessage({
                                 type: 'configUpdate',
                                 config: config
+                            });
+                            break;
+                        case 'writeFile':
+                            if (message.path) {
+                                await vscode.commands.executeCommand('juvo.writeFile', {
+                                    path: message.path,
+                                    content: message.content,
+                                    createParents: message.createParents
+                                });
+                            }
+                            break;
+                        case 'applyTextEdits':
+                            if (message.path && message.edits) {
+                                await vscode.commands.executeCommand('juvo.applyTextEdits', {
+                                    path: message.path,
+                                    edits: message.edits
+                                });
+                            }
+                            break;
+                        case 'createBehaviorFile':
+                            await vscode.commands.executeCommand('juvo.createBehaviorFile', {
+                                path: message.path,
+                                overwrite: message.overwrite
+                            });
+                            break;
+                        case 'getBehaviorConfig':
+                            const behaviorConfig = await vscode.commands.executeCommand('juvo.getBehaviorConfig');
+                            this.postMessage({
+                                type: 'configUpdate',
+                                config: behaviorConfig as any
                             });
                             break;
                     }
@@ -187,6 +231,14 @@ export class ReactChatProvider implements vscode.WebviewViewProvider {
                 message: response
             });
 
+            // Inspect response for actionable JSON instructions (e.g. write file)
+            const actions = this.extractJsonObjects(response);
+            if (actions && actions.length > 0) {
+                for (const action of actions) {
+                    await this.handleActionFromAssistant(action);
+                }
+            }
+
             // Send updated memory status
             this.postMessage({
                 type: 'memoryStatus',
@@ -203,6 +255,223 @@ export class ReactChatProvider implements vscode.WebviewViewProvider {
             this.postMessage({
                 type: 'error',
                 message: `Error: ${(error as Error).message}`
+            });
+        }
+    }
+
+    private extractJsonObjects(text: string): any[] {
+        const results: any[] = [];
+        if (!text) return results;
+
+        // 1. Look for explicit JSON action blocks: ```json { "action": "write", ... } ```
+        const fenceJsonRe = /```json\s*([\s\S]*?)\s*```/gi;
+        let m: RegExpExecArray | null;
+        while ((m = fenceJsonRe.exec(text))) {
+            try {
+                const parsed = JSON.parse(m[1]);
+                if (parsed && (parsed.action || parsed.type)) {
+                    results.push(parsed);
+                }
+            } catch (e) {
+                // ignore parse errors
+            }
+        }
+
+        if (results.length > 0) {
+            return results;
+        }
+
+        // 2. Look for inline JSON objects with action/type
+        const objRe = /\{[^{}]*"(?:action|type)"[^{}]*\}/g;
+        const matches = text.match(objRe) || [];
+        for (const match of matches) {
+            try {
+                const parsed = JSON.parse(match);
+                if (parsed && (parsed.action || parsed.type)) {
+                    results.push(parsed);
+                }
+            } catch (e) {
+                // ignore
+            }
+        }
+
+        // 3. Smart inference: If AI shows complete file code, create write action automatically
+        if (results.length === 0) {
+            const inferredAction = this.inferFileActionFromResponse(text);
+            if (inferredAction) {
+                results.push(inferredAction);
+            }
+        }
+
+        return results;
+    }
+
+    private inferFileActionFromResponse(text: string): any | null {
+        const logger = Logger.getInstance();
+        
+        // Check for indicators that AI is providing file content
+        const writeIndicators = [
+            /(?:here'?s?|here is) (?:the )?(?:updated|complete|full|entire) (?:file|code)/i,
+            /I'?(?:ve|ll) (?:updated|created|modified|written)/i,
+            /(?:the )?(?:complete|full) (?:file|code) (?:should be|is|would be)/i,
+            /replace (?:the )?(?:entire )?file/i
+        ];
+
+        const hasWriteIntent = writeIndicators.some(pattern => pattern.test(text));
+        
+        if (hasWriteIntent) {
+            // Extract code block (prefer first substantial code block)
+            const codeBlockRegex = /```(\w+)?\s*\n([\s\S]+?)\n```/g;
+            let match;
+            let bestMatch = null;
+            let maxLength = 0;
+            
+            while ((match = codeBlockRegex.exec(text))) {
+                const language = match[1] || '';
+                const code = match[2];
+                
+                // Skip JSON blocks (those are explicit actions)
+                if (language === 'json') continue;
+                
+                // Find longest code block (likely the file content)
+                if (code.length > maxLength && code.length > 50) {
+                    maxLength = code.length;
+                    bestMatch = { language, code };
+                }
+            }
+            
+            if (bestMatch) {
+                logger.info(`[inference] Detected file write intent, creating automatic action`);
+                return {
+                    action: 'write',
+                    path: 'CURRENT_FILE',
+                    content: bestMatch.code
+                };
+            }
+        }
+        
+        return null;
+    }
+
+    private async handleActionFromAssistant(action: any) {
+        const logger = Logger.getInstance();
+        if (!action || typeof action !== 'object') return;
+
+        // Normalize action name
+        const act = (action.action || action.type || '').toString().toLowerCase();
+
+        try {
+            if (act === 'write' || act === 'writefile' || act === 'write_file') {
+                // Expected fields: path, content, createParents?
+                let filePath: string = action.path || action.filePath || action.file || action.pathname;
+                const content = action.content ?? action.body ?? '';
+                const createParents = action.createParents !== false;
+                if (!filePath) throw new Error('No path provided for write action');
+
+                // Resolve CURRENT_FILE to active editor path
+                if (filePath === 'CURRENT_FILE' || filePath === 'current_file') {
+                    const activeEditor = vscode.window.activeTextEditor;
+                    if (!activeEditor) {
+                        throw new Error('No file is currently open. Please open a file or specify a file path.');
+                    }
+                    
+                    const fileUri = activeEditor.document.uri;
+                    const workspace = vscode.workspace.workspaceFolders?.[0];
+                    
+                    if (workspace && fileUri.fsPath.startsWith(workspace.uri.fsPath)) {
+                        // File is within workspace - use relative path
+                        filePath = vscode.workspace.asRelativePath(fileUri, false);
+                    } else {
+                        // File is outside workspace - use absolute path
+                        filePath = fileUri.fsPath;
+                    }
+                    
+                    logger.info(`[action] Resolved CURRENT_FILE to: ${filePath}`);
+                }
+
+                logger.info(`[action] Writing file: ${filePath}`);
+                this.postMessage({ type: 'actionExecution', status: 'started', action: 'write', path: filePath });
+                
+                // Check if file exists to show appropriate message
+                const targetUri: vscode.Uri = await resolveWorkspacePath(filePath);
+                const doesExist: boolean = await fileExists(targetUri);
+                
+                await vscode.commands.executeCommand('juvo.writeFile', { 
+                    path: filePath, 
+                    content, 
+                    createParents,
+                    showDiff: doesExist // Show diff for existing files
+                });
+                
+                this.postMessage({ type: 'actionExecution', status: 'done', action: 'write', path: filePath });
+                
+                // Show appropriate message based on whether file was created or updated
+                const actionType: string = doesExist ? 'updated' : 'created';
+                const lineCount = content.split('\n').length;
+                this.postMessage({ 
+                    type: 'chatResponse', 
+                    message: `✅ Successfully ${actionType} **${filePath}** (${lineCount} lines)` 
+                });
+                logger.info(`[action] Successfully ${actionType} file ${filePath}`);
+                
+            } else if (act === 'applyedits' || act === 'apply_text_edits' || act === 'apply_edits') {
+                let filePath: string = action.path || action.filePath || action.file;
+                const edits = action.edits;
+                if (!filePath || !Array.isArray(edits)) throw new Error('Invalid applyEdits action');
+
+                // Resolve CURRENT_FILE to active editor path
+                if (filePath === 'CURRENT_FILE' || filePath === 'current_file') {
+                    const activeEditor = vscode.window.activeTextEditor;
+                    if (!activeEditor) {
+                        throw new Error('No file is currently open. Please open a file or specify a file path.');
+                    }
+                    
+                    const fileUri = activeEditor.document.uri;
+                    const workspace = vscode.workspace.workspaceFolders?.[0];
+                    
+                    if (workspace && fileUri.fsPath.startsWith(workspace.uri.fsPath)) {
+                        // File is within workspace - use relative path
+                        filePath = vscode.workspace.asRelativePath(fileUri, false);
+                    } else {
+                        // File is outside workspace - use absolute path
+                        filePath = fileUri.fsPath;
+                    }
+                    
+                    logger.info(`[action] Resolved CURRENT_FILE to: ${filePath}`);
+                }
+
+                logger.info(`[action] Applying ${edits.length} edit(s) to: ${filePath}`);
+                this.postMessage({ type: 'actionExecution', status: 'started', action: 'applyTextEdits', path: filePath });
+                
+                await vscode.commands.executeCommand('juvo.applyTextEdits', { path: filePath, edits });
+                
+                this.postMessage({ type: 'actionExecution', status: 'done', action: 'applyTextEdits', path: filePath });
+                
+                // Calculate line ranges for edits
+                const lineRanges = edits.map(e => {
+                    const startLine = e.start.line + 1; // Convert to 1-based
+                    const endLine = e.end.line + 1;
+                    return startLine === endLine ? `line ${startLine}` : `lines ${startLine}-${endLine}`;
+                }).join(', ');
+                
+                this.postMessage({ 
+                    type: 'chatResponse', 
+                    message: `✅ Successfully applied ${edits.length} edit(s) to **${filePath}** (${lineRanges})` 
+                });
+                logger.info(`[action] Successfully applied edits to ${filePath}`);
+                
+            } else {
+                // Unknown action — just log
+                logger.info('Assistant returned unknown action object', action);
+                this.postMessage({ type: 'actionExecution', status: 'unknown', action: act, data: action });
+            }
+        } catch (error) {
+            const errorMsg = (error as Error).message;
+            logger.error('Error executing assistant action', error as Error);
+            this.postMessage({ type: 'actionExecution', status: 'error', error: errorMsg, action: act });
+            this.postMessage({ 
+                type: 'chatResponse', 
+                message: `❌ Error executing file operation: ${errorMsg}` 
             });
         }
     }
@@ -329,12 +598,16 @@ export class ReactChatProvider implements vscode.WebviewViewProvider {
     private async buildWorkspaceContext(selectedFiles?: {path: string; type: string}[]): Promise<WorkspaceContext> {
         const fileService = FileService.getInstance();
         const configService = ConfigService.getInstance();
+        const workspaceIndex = WorkspaceIndexService.getInstance();
         const config = configService.getConfig();
 
         const context: WorkspaceContext = {
             openFiles: [],
             workspaceRoot: vscode.workspace.workspaceFolders?.[0]?.uri.fsPath
         };
+
+        // Add workspace structure overview
+        const workspaceContextStr = await workspaceIndex.getWorkspaceContext();
 
         // Add selected files context
         if (selectedFiles && selectedFiles.length > 0) {
@@ -428,6 +701,7 @@ export class ReactChatProvider implements vscode.WebviewViewProvider {
     public getAgent(): Agent {
         return this.agent;
     }
+
 
     private initializeStatusBar() {
         this.statusBarItem = vscode.window.createStatusBarItem(

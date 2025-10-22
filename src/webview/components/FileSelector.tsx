@@ -1,17 +1,8 @@
-import React, { useState, useEffect } from 'react';
-import DropdownTreeSelect from 'react-dropdown-tree-select';
+import React, { useState } from 'react';
 import { X } from 'lucide-react';
 import { PaperclipIcon } from '../icons';
+import { FilePicker } from './FilePicker';
 import '../styles/FileSelector.css';
-import 'react-dropdown-tree-select/dist/styles.css';
-
-interface FileTreeNode {
-  name: string;
-  type: 'file' | 'folder';
-  path: string;
-  children?: FileTreeNode[];
-  isExpanded?: boolean;
-}
 
 interface SelectedFile {
   path: string;
@@ -24,124 +15,47 @@ interface FileSelectorProps {
   onFileSelect: (file: SelectedFile) => void;
   onRemoveFile: (path: string) => void;
   onClearAll: () => void;
-  fileTree: FileTreeNode | null;
 }
-
-// Transform FileNode to DropdownTreeSelect format
-interface TreeNode {
-  label: string;
-  value: string;
-  children?: TreeNode[];
-  isLeaf?: boolean;
-  className?: string;
-}
-
 
 export const FileSelector: React.FC<FileSelectorProps> = ({
   vscode,
   selectedFiles,
   onFileSelect,
   onRemoveFile,
-  onClearAll,
-  fileTree
+  onClearAll
 }) => {
-  const [treeData, setTreeData] = useState<TreeNode[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const [showFilePicker, setShowFilePicker] = useState(false);
 
-  // Transform FileTreeNode to TreeNode format
-  const transformFileTree = (node: FileTreeNode, parentPath: string = ''): TreeNode => {
-    // Use the node's path property directly since it's already the full relative path
-    const fullPath = node.path;
-    
-    return {
-      label: node.name,
-      value: fullPath,
-      isLeaf: node.type === 'file',
-      className: node.type === 'file' ? 'file-node' : 'folder-node',
-      children: node.children?.map(child => transformFileTree(child)) || []
-    };
+  const handleFileSelect = (file: { path: string; name: string; language: string }) => {
+    onFileSelect({
+      path: file.path,
+      type: 'file'
+    });
   };
-
-  // Load file tree when component mounts
-  useEffect(() => {
-    setIsLoading(true);
-    vscode.postMessage({ type: 'getFileTree' });
-    
-    // Set a timeout to stop loading if no response
-    const timeout = setTimeout(() => {
-      setIsLoading(false);
-    }, 5000); // 5 second timeout
-    
-    return () => clearTimeout(timeout);
-  }, [vscode]);
-
-  // Update tree data when fileTree changes
-  useEffect(() => {
-    if (fileTree) {
-      setTreeData([transformFileTree(fileTree)]);
-      setIsLoading(false);
-    } else if (fileTree === null) {
-      // If fileTree is explicitly null (no workspace), stop loading
-      setIsLoading(false);
-      setTreeData([]);
-    }
-  }, [fileTree]);
-
-  // Handle selection change
-  const handleChange = (currentNode: any, selectedNodes: any[]) => {
-    if (currentNode && currentNode.checked) {
-      onFileSelect({
-        path: currentNode.value,
-        type: currentNode.isLeaf ? 'file' : 'folder'
-      });
-    }
-  };
-
-  // Handle node toggle (expand/collapse)
-  const handleNodeToggle = (currentNode: any) => {
-    // Optional: Add any custom logic when nodes are expanded/collapsed
-  };
-
 
   return (
     <div className="file-selector">
       <div className="file-selector-row">
-        {/* Clip trigger button - always on the left */}
         <div className="clip-trigger-container">
-          {isLoading ? (
-            <div className="clip-loading">
-              <div className="loading-spinner-small"></div>
-            </div>
-           ) : (
-            
-             <div className="dropdown-wrapper">
-                             <div className="clip-icon-overlay">
-                 <PaperclipIcon size={12} />
-               </div>
-               <DropdownTreeSelect
-                 data={treeData}
-                 onChange={handleChange}
-                 onNodeToggle={handleNodeToggle}
-                 className="file-dropdown-compact"
-                 clearSearchOnChange={false}
-                 keepTreeOnSearch={true}
-                 keepChildrenOnSearch={true}
-                 showPartiallySelected={false}
-                 showDropdown="default"
-                 mode="multiSelect"
-                 texts={{
-                   placeholder: "",
-                   inlineSearchPlaceholder: "Search files...",
-                   noMatches: "No files found",
-                   label: "Files",
-                   labelRemove: "Remove"
-                 }}
-               />
-             </div>
-           )}
+          <FilePicker
+            vscode={vscode}
+            isOpen={showFilePicker}
+            onClose={() => setShowFilePicker(false)}
+            onSelect={handleFileSelect}
+            placeholder="Search files..."
+            header="Select files"
+            maxHeight={400}
+          />
+
+          <button
+            className="clip-trigger"
+            onClick={() => setShowFilePicker(!showFilePicker)}
+            title="Attach files"
+          >
+            <PaperclipIcon size={12} />
+          </button>
         </div>
 
-        {/* Selected files display */}
         {selectedFiles.length > 0 && (
           <div className="selected-files">
             {selectedFiles.map((file) => (

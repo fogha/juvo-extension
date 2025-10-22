@@ -9,3 +9,8 @@ vsc-extension-quickstart.md
 **/.eslintrc.json
 **/*.map
 **/*.ts
+webpack.config.js
+convert-icon.js
+icon.svg
+FILE_EDITING.md
+.DS_Store

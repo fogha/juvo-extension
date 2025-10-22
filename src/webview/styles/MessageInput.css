@@ -110,13 +110,9 @@
   font-size: var(--juvo-font-size-xs);
   color: var(--juvo-text-muted);
   margin-top: var(--juvo-space-xs);
-  opacity: 0;
-  transition: opacity var(--juvo-transition-fast);
-}
-
-.message-input:focus + .input-hints,
-.message-input-container:hover .input-hints {
   opacity: 1;
+  border-radius: 9999px;
+  transition: opacity var(--juvo-transition-fast);
 }
 
 .keyboard-hint {

@@ -121,7 +121,7 @@ export const ChatApp: React.FC<ChatAppProps> = ({ vscode }) => {
           
         case 'memoryStatus':
           // Handle memory status updates if needed
-          console.log('Memory status:', msg);
+          // Memory status updated
           break;
           
         case 'configUpdate':
@@ -225,29 +225,29 @@ export const ChatApp: React.FC<ChatAppProps> = ({ vscode }) => {
 
   const handleClearAllFiles = () => setSelectedFiles([]);
 
-  // Debug logging
-  useEffect(() => {
-    console.log('Current messages:', messages);
-    console.log('Pending message:', messages.find(m => m.isPending));
-  }, [messages]);
+  // Inside ChatApp component
+  const writeTextFile = (path: string, content: string, createParents = true) => {
+    vscode.postMessage({ type: 'writeFile', path, content, createParents });
+  };
 
+  const applyEdits = (path: string, edits: { start:{line:number,character:number}, end:{line:number,character:number}, newText:string }[]) => {
+    vscode.postMessage({ type: 'applyTextEdits', path, edits });
+  };
+
+  const createBehaviorFile = (path = '.juvo/agent.json', overwrite = false) => {
+    vscode.postMessage({ type: 'createBehaviorFile', path, overwrite });
+  };
+
+  const getBehaviorConfig = () => {
+    vscode.postMessage({ type: 'getBehaviorConfig' });
+  };
+  
   return (
     <div className="chat-app-container">
       <PanelGroup direction="horizontal">
         {/* Invisible left panel to allow resizing from the left */}
         <Panel defaultSize={0} minSize={0} maxSize={0} style={{ display: 'none' }} />
-        
-        {/* Resize handle */}
-        <PanelResizeHandle className="resize-handle">
-          <GripVertical 
-            size={16} 
-            style={{ 
-              color: 'var(--juvo-text-muted)',
-              cursor: 'col-resize'
-            }} 
-          />
-        </PanelResizeHandle>
-        
+
         {/* Main chat panel */}
         <Panel defaultSize={100} minSize={30} maxSize={80}>
           <div className="chat-app">
@@ -271,13 +271,14 @@ export const ChatApp: React.FC<ChatAppProps> = ({ vscode }) => {
                 onFileSelect={handleFileSelect}
                 onRemoveFile={handleRemoveFile}
                 onClearAll={handleClearAllFiles}
-                fileTree={fileTree}
               />
               <MessageInput 
                 onSendMessage={handleSendMessage} 
                 selectedFiles={selectedFiles} 
                 isLoading={isLoading}
                 autoContextEnabled={autoContextEnabled}
+                onFileSelect={handleFileSelect}
+                vscode={vscode}
               />
             </div>
           </div>
